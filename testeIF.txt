@@ -1,0 +1,22 @@
+# Teste IF THEN ELSE simples, condição verdadeira
+( IF ( 5 3 > ) THEN ( 10 2 + ) ELSE ( 10 2 - ) )
+
+# Teste IF THEN ELSE simples, condição falsa
+( IF ( 5 3 < ) THEN ( 10 2 + ) ELSE ( 10 2 - ) )
+
+# Teste IF THEN (sem ELSE), condição verdadeira
+( IF ( 1 1 == ) THEN ( 7 7 * ) )
+
+# Teste IF THEN (sem ELSE), condição falsa
+( IF ( 1 0 == ) THEN ( 7 7 * ) )
+
+# IF com comando MEM no THEN
+( V 100 MEM )
+( IF ( (MEM) 50 > ) THEN ( V 1 MEM ) ELSE ( V 0 MEM ) )
+( MEM ) # Deve ser 1.00
+
+# IF com erro de sintaxe (faltando THEN)
+# ( IF (1 1 ==) (10) ELSE (20) )
+
+# IF com expressão condicional complexa
+( IF ( ( ( 2 2 + ) 3 == ) 0 != ) THEN ( 1 ) ELSE ( 0 ) )

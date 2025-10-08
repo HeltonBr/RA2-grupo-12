@@ -1,0 +1,135 @@
+// Nomes dos integrantes
+// Helton Brandao
+
+#ifndef CALCULADORA_H
+#define CALCULADORA_H
+
+#include <stdio.h> // Necessário para protótipos que usam FILE, e boa prática
+
+#define MAX_TOKEN_SIZE 100
+#define MAX_EXPR_TOKENS 100 // Pode precisar aumentar para linhas com IFs complexos
+#define MAX_HISTORY_SIZE 1000
+
+// Tipos de token possíveis
+typedef enum {
+    TOKEN_NUM,              // Token numérico (ex: 3.14, 42)
+    TOKEN_OPERATOR,         // Operador aritmético (ex: +, *, ^)
+    TOKEN_OP_COMPARISON,    // Novo: Para operadores de comparação ==, !=, <, >, <=, >=
+    TOKEN_PARENTESE_ABRE,   // Parêntese de abertura '('
+    TOKEN_PARENTESE_FECHA,  // Parêntese de fechamento ')'
+    TOKEN_MEM,              // Palavra-chave 'MEM'
+    TOKEN_RES,              // Palavra-chave 'RES'
+    TOKEN_KEYWORD_V,        // Palavra-chave 'V' para o comando '(V valor MEM)'
+    TOKEN_KEYWORD_N,        // Palavra-chave 'N' para o comando '(N indice RES)'
+    TOKEN_KEYWORD_IF,       // Novo: Palavra-chave 'IF'
+    TOKEN_KEYWORD_THEN,     // Novo: Palavra-chave 'THEN'
+    TOKEN_KEYWORD_ELSE,     // Novo: Palavra-chave 'ELSE'
+    TOKEN_KEYWORD_FOR,      // Novo: Palavra-chave 'FOR' (estrutura para futura implementação)
+    TOKEN_EOF,              // Marcador de Fim de Tokens da Linha
+    TOKEN_INVALIDO          // Token não reconhecido ou inválido
+} TipoToken;
+
+// Estrutura para um token
+typedef struct {
+    char valor[MAX_TOKEN_SIZE]; // String do valor do token
+    TipoToken tipo;             // Tipo do token
+    int linha;                  // Número da linha onde o token aparece
+    int coluna;                 // Número da coluna onde o token inicia
+} Token;
+
+// Estrutura para um nó da Árvore Sintática Abstrata (AST)
+typedef struct ASTNode {
+    Token token;                 // Token neste nó
+    struct ASTNode* esquerda;    // Filho 1 / Operando 1 / Condição (IF) / Inicialização (FOR)
+    struct ASTNode* direita;     // Filho 2 / Operando 2 / Bloco THEN (IF) / Condição (FOR)
+    struct ASTNode* aux1;        // Filho 3 / Bloco ELSE (IF) / Incremento (FOR)
+    struct ASTNode* aux2;        // Filho 4 / Corpo (FOR)
+    // Detalhamento para IF:
+    //   token.tipo = TOKEN_KEYWORD_IF, token.valor = "IF"
+    //   esquerda = Nó AST da Condição
+    //   direita = Nó AST do Bloco THEN
+    //   aux1 = Nó AST do Bloco ELSE (pode ser NULL se não houver ELSE)
+    //   aux2 = NULL
+    // Detalhamento para FOR (futuro):
+    //   token.tipo = TOKEN_KEYWORD_FOR, token.valor = "FOR"
+    //   esquerda = Nó AST da Inicialização
+    //   direita = Nó AST da Condição
+    //   aux1 = Nó AST do Incremento/Pós-execução
+    //   aux2 = Nó AST do Corpo do laço
+} ASTNode;
+
+// ----- Protótipos das Funções -----
+
+// Analisador Léxico: converte uma string de linha em uma sequência de tokens
+Token* tokenizar(const char* linha, int numeroLinha, int* contadorTokens, int* erroLexicoLinha);
+
+// Analisador Sintático (Parser): ponto de entrada principal para analisar uma linha de tokens. Retorna NULL em erro.
+ASTNode* parse_linha(Token** ponteiroTokenAtual, int linhaAtual);
+
+// Impressão da AST: exibe a árvore de forma hierárquica (formato simplificado)
+void imprimir_ast(ASTNode* no, int nivel, const char* prefixo, int ehEsquerdo);
+
+// Avaliador da AST: calcula o resultado de uma expressão representada pela AST. Retorna NAN em erro.
+double avaliar_ast(ASTNode* no, int linhaAtual);
+
+// Gerenciamento de Memória da AST: libera a memória alocada para os nós da AST
+void free_ast(ASTNode* no);
+
+#endif // CALCULADORA_H
+2. gramatica.txt (Completo e Atualizado)
+
+Gramática LL(1) (Esboço Estendido) para a Linguagem:
+
+Programa -> ListaSentencas FIM_ARQUIVO
+ListaSentencas -> Sentenca ListaSentencas | epsilon
+
+Sentenca -> PAREN_ABRE Conteudo PAREN_FECHA
+
+Conteudo -> Operando Operando OperadorAritmetico     // Expressão RPN Aritmética
+          | Operando Operando OperadorComparacao   // Expressão RPN de Comparação
+          | PALAVRA_V Operando PALAVRA_MEM           // Comando (V Valor MEM)
+          | PALAVRA_N NUMERO_INT PALAVRA_RES         // Comando (N Indice RES)
+          | PALAVRA_MEM                            // Comando (MEM)
+          | PALAVRA_IF Expressao PALAVRA_THEN Expressao BlocoElseOpcional // Comando IF
+        //| PALAVRA_FOR Expressao Expressao Expressao Expressao       // Comando FOR (futuro)
+
+BlocoElseOpcional -> PALAVRA_ELSE Expressao | epsilon
+
+Expressao -> PAREN_ABRE Conteudo PAREN_FECHA  // Qualquer Conteudo válido é uma Expressao quando parentizado
+
+Operando -> NUMERO
+          | Expressao                           // Um operando pode ser uma sub-expressão que retorna valor
+          // | PALAVRA_MEM // MEM como operando direto é tratado como Expressao ( (MEM) ) ou pelo token MEM em parse_operando
+
+OperadorAritmetico -> '+' | '-' | '*' | '/' | '|' | '%' | '^'
+OperadorComparacao -> '==' | '!=' | '<' | '>' | '<=' | '>='
+
+NUMERO_INT -> <literal_numero_inteiro>
+NUMERO     -> <literal_numero_real_ou_inteiro>
+
+-------------------------------------------------
+Tipos de Tokens Chave:
+-------------------------------------------------
+NUMERO, OPERADOR (aritmético), OP_COMPARACAO,
+PAREN_ABRE, PAREN_FECHA,
+PALAVRA_V, PALAVRA_N, PALAVRA_MEM, PALAVRA_RES,
+PALAVRA_IF, PALAVRA_THEN, PALAVRA_ELSE, PALAVRA_FOR (futuro).
+
+-------------------------------------------------
+Considerações para Análise LL(1) e Parser Recursivo Descendente:
+-------------------------------------------------
+A gramática acima descreve a estrutura. Um parser recursivo descendente tomará decisões
+baseadas no token atual (lookahead).
+
+Exemplo de Despacho no Parser para 'Conteudo':
+Após ler '(', o parser inspeciona o token seguinte:
+  - Se PALAVRA_IF: Inicia parsing da estrutura IF.
+  - Se PALAVRA_V: Inicia parsing do comando V.
+  - Se PALAVRA_N: Inicia parsing do comando N.
+  - Se PALAVRA_MEM: Verifica se é (MEM) ou início de RPN.
+  - Se NUMERO ou '(': Assume início de uma expressão RPN (Operando Operando Op).
+
+Para ( IF (Cond) THEN (ThenExp) ELSE (ElseExp) ):
+- 'IF' é o primeiro token dentro do '(' da sentença.
+- (Cond), (ThenExp), (ElseExp) são analisadas recursivamente como 'Expressao', ou seja, chamando `parse_linha`.
+- As palavras-chave THEN e ELSE são esperadas e consumidas entre essas sub-expressões.

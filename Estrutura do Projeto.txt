@@ -1,0 +1,9 @@
+📁 RA2/
+├── 📄 calculadora.c         (código principal adaptado)
+├── 📄 parser_ll1.c          (parser LL(1) e AST)
+├── 📄 gramatica.txt         (documentação da gramática)
+├── 📁 testes/
+│   ├── 📄 teste1.txt        (expressões válidas)
+│   ├── 📄 teste2.txt        (comandos especiais)
+│   └── 📄 teste3.txt        (casos de erro)
+└── 📄 Documentacao_Analisador_Sintatico (documentação)

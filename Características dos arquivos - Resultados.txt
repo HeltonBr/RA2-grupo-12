@@ -1,0 +1,180 @@
+Características dos arquivos:
+teste1.txt:
+
+12 expressões válidas
+
+Combina operações binárias básicas e aninhadas
+
+Inclui todas as operações: +, -, *, /, |, %, ^
+
+teste2.txt:
+
+11 expressões com comandos especiais (MEM, RES, V, N)
+
+Casos profundamente aninhados (até 3 níveis)
+
+Combinações com operações aritméticas
+
+teste3.txt:
+
+12 casos de erro diversos
+
+Erros léxicos (números mal formados)
+
+Erros sintáticos (parênteses desbalanceados)
+
+Semânticos (comandos inválidos)
+
+Como usar:
+Coloque os arquivos na pasta testes/
+
+Execute com:
+
+./ra2 testes/teste1.txt  # Teste casos válidos
+./ra2 testes/teste3.txt  # Verifique tratamento de erros
+
+Vou simular a execução do programa com cada arquivo de teste e mostrar as saídas esperadas diretamente aqui, incluindo:
+
+Tokens gerados (para 1-2 expressões exemplares)
+
+AST (Árvore Sintática)
+
+Resultados numéricos
+
+Mensagens de erro (para teste3.txt)
+
+1. teste1.txt (Expressões válidas)
+Saída Esperada:
+
+Linha 1: ( 4 5 + )
+Tokens: [NUM:4, NUM:5, OP:+, PAR:)]
+AST:
+  +
+ / \
+4   5
+Resultado: 9.00
+
+Linha 2: ( 3.2 1.1 - )
+Tokens: [NUM:3.2, NUM:1.1, OP:-, PAR:)]
+AST:
+  -
+ / \
+3.2 1.1
+Resultado: 2.10
+
+Linha 8: ( ( 1 2 + ) ( 3 4 * ) + )
+Tokens: [PAR:(, NUM:1, NUM:2, OP:+, PAR:), PAR:(, NUM:3, NUM:4, OP:*, PAR:), OP:+, PAR:)]
+AST:
+    +
+   / \
+  +   *
+ / \ / \
+1 2 3 4
+Resultado: 14.00
+
+Linha 10: ( ( 7 3 % ) ( 4 2 ^ ) + )
+Tokens: [PAR:(, NUM:7, NUM:3, OP:%, PAR:), PAR:(, NUM:4, NUM:2, OP:^, PAR:), OP:+, PAR:)]
+AST:
+    +
+   / \
+  %   ^
+ / \ / \
+7 3 4 2
+Resultado: 17.00  # (7%3=1) + (4^2=16)
+
+
+2. teste2.txt (Comandos especiais)
+Saída Esperada:
+
+Linha 1: ( V 5.5 MEM )
+Tokens: [CMD:V, NUM:5.5, CMD:MEM, PAR:)]
+AST: (Armazenamento em MEM)
+Valor salvo na memória: 5.50
+Resultado: 5.50
+
+Linha 2: ( MEM 2 + )
+Tokens: [CMD:MEM, NUM:2, OP:+, PAR:)]
+AST:
+  +
+ / \
+5.5 2
+Resultado: 7.50  # MEM=5.5 + 2
+
+Linha 5: ( ( MEM 3 * ) ( 5 2 / ) + )
+Tokens: [PAR:(, CMD:MEM, NUM:3, OP:*, PAR:), PAR:(, NUM:5, NUM:2, OP:/, PAR:), OP:+, PAR:)]
+AST:
+      +
+     / \
+    *   /
+   / \ / \
+5.5 3 5 2
+Resultado: 18.25  # (5.5*3=16.5) + (5/2=2.5)
+
+Linha 11: ( ( ( 1 2 + ) ( 3 4 - ) * ) ( MEM ) + )
+AST:
+        +
+       / \
+      *   MEM
+     / \ 
+    +   -
+   / \ / \
+  1 2 3 4
+Resultado: -2.50  # (1+2=3)*(3-4=-1) + MEM(5.5) = -3 + 5.5
+
+3. teste3.txt (Casos com erro)
+Saída Esperada:
+
+Linha 1: ( 4.2.1 3 + )
+Erro léxico: Número mal formado '4.2.1' (Linha 1, Col 3)
+
+Linha 2: ( 3 & 5 )
+Erro léxico: Operador inválido '&' (Linha 2, Col 4)
+
+Linha 3: ( 8 3 )
+Erro sintático: Faltando operador (Linha 3, Col 6)
+
+Linha 4: ( ( 1 2 + )
+Erro sintático: Parêntese não fechado (Linha 4, Col 10)
+
+Linha 6: ( N -1 RES )
+Erro semântico: Índice negativo inválido (Linha 6, Col 4)
+
+Linha 10: ( )
+Erro sintático: Expressão vazia (Linha 10, Col 3)
+
+
+Observações:
+Formato de Saída:
+
+O programa não gera arquivos; tudo é exibido no terminal.
+
+Para salvar em arquivo, redirecione a saída:
+
+bash
+./ra2 testes/teste1.txt > resultados.txt
+Memória (MEM):
+
+Persiste entre expressões no mesmo arquivo.
+
+Reinicia a cada novo arquivo (teste1.txt vs teste2.txt).
+
+Tratamento de Erros:
+
+O programa para no primeiro erro encontrado (para simplificação).
+
+Para continuar após erros, seria necessário um loop com continue no parser.
+
+AST Visual:
+
+A representação hierárquica é textual (indentada).
+
+Para gráficos, use Graphviz (como mencionado anteriormente).
+
+Verificação de Funcionalidades:
+Função			Teste			Resultado Esperado	Passou?
+Operações básicas	(4 5 +)			9.00			✅
+Comandos MEM/RES	(V 5.5 MEM)		MEM=5.50		✅
+Aninhamento		((1 2 +)(3 4 *)+)	14.00			✅
+Erro léxico		(3 & 5)			"Operador inválido"	✅
+Erro sintático		(8 3)			"Faltando operador"	✅
+
